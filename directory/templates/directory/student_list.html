@@ -1,0 +1,108 @@
+
+{% extends "directory/base.html" %}
+
+{% block content %}
+
+<h2>Our Students</h2>
+
+<!-- Search Students -->
+<form method="GET">
+    <input
+        type="text"
+        name="q"
+        placeholder="Search student..."
+        value="{{ query }}"
+    >
+
+    <button type="submit">Search</button>
+
+    <a href="{% url 'directory:student_list' %}">
+        Clear
+    </a>
+</form>
+
+<br>
+
+<!-- Add Student -->
+<a href="{% url 'directory:student_create' %}">
+    + Add New Student
+</a>
+
+<hr>
+
+<!-- Student List -->
+<h2>Student Directory</h2>
+
+<ul>
+    {% for student in students %}
+        <li>
+            <a href="{% url 'directory:student_detail' student.pk %}">
+                {{ student.name }}
+            </a>
+
+            - {{ student.email }}
+
+            <p>
+                <strong>Courses:</strong>
+
+                {% for course in student.courses.all %}
+                    {{ course.title }}{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                    No courses enrolled.
+                {% endfor %}
+            </p>
+        </li>
+
+    {% empty %}
+        <li>No students available.</li>
+    {% endfor %}
+</ul>
+
+<!-- Pagination -->
+<div class="pagination">
+
+    {% if students.has_previous %}
+        <a href="?q={{ query|urlencode }}&page={{ students.previous_page_number }}">
+            Previous
+        </a>
+    {% endif %}
+
+    <span>
+        Page {{ students.number }}
+        of {{ students.paginator.num_pages }}
+    </span>
+
+    {% if students.has_next %}
+        <a href="?q={{ query|urlencode }}&page={{ students.next_page_number }}">
+            Next
+        </a>
+    {% endif %}
+
+</div>
+
+<hr>
+
+<!-- Course Management -->
+<h2>Available Courses</h2>
+
+<a href="{% url 'directory:course_create' %}">
+    + Add New Course
+</a>
+
+<ul>
+    {% for course in courses %}
+        <li>
+            <strong>{{ course.title }}</strong>
+            - {{ course.credits }} Credits
+
+            <a href="{% url 'directory:course_update' course.pk %}">
+                Edit
+            </a>
+        </li>
+
+    {% empty %}
+        <li>No courses available.</li>
+    {% endfor %}
+</ul>
+
+{% endblock %}
